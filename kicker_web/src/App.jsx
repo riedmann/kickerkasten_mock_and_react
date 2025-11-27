@@ -9,6 +9,7 @@ function App() {
   });
   const [score, setScore] = useState({ team1: 0, team2: 0 });
   const [showLEDModal, setShowLEDModal] = useState(false);
+  const [gameStarted, setGameStarted] = useState(false);
 
   // Update timer and score every second
   useEffect(() => {
@@ -20,6 +21,7 @@ function App() {
         ]);
         setTimer(timerData);
         setScore(scoreData);
+        console.log(timerData);
       } catch (error) {
         console.error("Error updating status:", error);
       }
@@ -31,10 +33,13 @@ function App() {
   }, []);
 
   const handleTimerStart = async () => {
+    console.log("Starting");
+    setGameStarted(true);
     await api.timer.start();
   };
 
   const handleTimerPause = async () => {
+    console.log("Pausing");
     await api.timer.pause();
   };
 
@@ -44,6 +49,7 @@ function App() {
 
   const handleTimerReset = async () => {
     await api.timer.reset();
+    setGameStarted(false);
   };
 
   const handleScoreReset = async () => {
@@ -98,19 +104,27 @@ function App() {
       <div className="timer-display">
         <div className="timer-value">{timer.time_formatted}</div>
         <div className="timer-status">
-          {timer.is_running ? "🟢 Running" : "⏸️ Paused"}
+          {timer.is_running && !timer.is_paused
+            ? "🟢 Running"
+            : !timer.is_running
+            ? "Not Started"
+            : "⏸️ Paused"}
         </div>
       </div>
 
       {/* Main Controls */}
       <div className="controls">
-        {!timer.is_running ? (
-          <button className="btn-start" onClick={handleTimerStart}>
-            ▶️ Start Game
-          </button>
-        ) : (
+        {timer.is_running && !timer.is_paused ? (
           <button className="btn-stop" onClick={handleTimerPause}>
             ⏸️ Pause Game
+          </button>
+        ) : gameStarted ? (
+          <button className="btn-start" onClick={handleTimerStart}>
+            ▶️ Restart Game
+          </button>
+        ) : (
+          <button className="btn-start" onClick={handleTimerStart}>
+            ▶️ Start Game
           </button>
         )}
         <button className="btn-ball" onClick={handleBallOut}>
